@@ -19,7 +19,7 @@
 
   <properties>
     <java.version>21</java.version>
-    <postgresql.version>42.2.25</postgresql.version>
+    <postgresql.version>42.7.15</postgresql.version>
     <h2.version>2.2.220</h2.version>
   </properties>
 
