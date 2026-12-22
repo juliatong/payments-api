@@ -23,6 +23,7 @@ class AccountRepositoryTest {
         jdbc.execute("CREATE TABLE transfer_limits (account_id VARCHAR(20), channel VARCHAR(20), daily_limit DECIMAL(12,2))");
         jdbc.update("INSERT INTO accounts VALUES ('0011223344', 'Tan Wei Ling', 'ACTIVE')");
         jdbc.update("INSERT INTO accounts VALUES ('0099887766', 'Rahman Ismail', 'CLOSED')");
+        jdbc.update("INSERT INTO accounts VALUES (?, ?, ?)", "acct'42", "Test Holder", "ACTIVE");
         jdbc.update("INSERT INTO transfer_limits VALUES ('0011223344', 'MOBILE', 5000.00)");
         jdbc.update("INSERT INTO transfer_limits VALUES ('0011223344', 'INTERNET', 20000.00)");
         repository = new AccountRepository(jdbc);
@@ -38,6 +39,13 @@ class AccountRepositoryTest {
     @Test
     void unknownAccountReturnsNothing() {
         assertThat(repository.findByAccountId("0000000000")).isEmpty();
+    }
+
+    @Test
+    void findsAnAccountWithAnApostropheInItsId() {
+        List<Map<String, Object>> rows = repository.findByAccountId("acct'42");
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).get("ACCOUNT_ID")).isEqualTo("acct'42");
     }
 
     @Test

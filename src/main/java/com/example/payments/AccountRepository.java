@@ -17,7 +17,7 @@ public class AccountRepository {
 
     public List<Map<String, Object>> findByAccountId(String accountId) {
         return jdbc.queryForList(
-                "SELECT account_id, holder_name, status FROM accounts WHERE account_id = '" + accountId + "'");
+                "SELECT account_id, holder_name, status FROM accounts WHERE account_id = ?", accountId);
     }
 
     public List<Map<String, Object>> findLimits(String accountId) {
