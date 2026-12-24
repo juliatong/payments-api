@@ -12,12 +12,13 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 class AccountRepositoryTest {
 
+    private JdbcTemplate jdbc;
     private AccountRepository repository;
 
     @BeforeEach
     void setUp() {
         DriverManagerDataSource ds = new DriverManagerDataSource("jdbc:h2:mem:payments;DB_CLOSE_DELAY=-1", "sa", "");
-        JdbcTemplate jdbc = new JdbcTemplate(ds);
+        jdbc = new JdbcTemplate(ds);
         jdbc.execute("DROP ALL OBJECTS");
         jdbc.execute("CREATE TABLE accounts (account_id VARCHAR(20), holder_name VARCHAR(100), status VARCHAR(10))");
         jdbc.execute("CREATE TABLE transfer_limits (account_id VARCHAR(20), channel VARCHAR(20), daily_limit DECIMAL(12,2))");
@@ -27,6 +28,12 @@ class AccountRepositoryTest {
         jdbc.update("INSERT INTO transfer_limits VALUES ('0011223344', 'MOBILE', 5000.00)");
         jdbc.update("INSERT INTO transfer_limits VALUES ('0011223344', 'INTERNET', 20000.00)");
         repository = new AccountRepository(jdbc);
+    }
+
+    @Test
+    void usesPatchedH2Version() {
+        String version = jdbc.queryForObject("SELECT H2VERSION()", String.class);
+        assertThat(Runtime.Version.parse(version)).isGreaterThanOrEqualTo(Runtime.Version.parse("2.2.220"));
     }
 
     @Test
